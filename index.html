@@ -60,7 +60,7 @@ im.onload=()=>{
   t0=performance.now();requestAnimationFrame(draw);
 };
 function draw(now){
-  const t=(now-t0)/1000,stage=t<5?0:t<7.5?1:2,D=stage?null:face(t),br=1+Math.sin(t*2)*.006;
+  const t=(now-t0)/1000,stage=t<12?0:t<14.5?1:2,D=stage?null:face(t),br=1+Math.sin(t*2)*.006;
   x.globalAlpha=1;x.fillStyle='#0b1026';x.fillRect(0,0,W,H);
   x.font='11px monospace';x.fillStyle='#3ddc97';x.globalAlpha=.16;
   for(let k=0;k<45;k++){const y=(t*(60+k%7*25)+k*97)%H;for(let j=0;j<7;j++)x.fillText(code[(k*5+j+(t*8|0))%code.length],k*20+4,y-j*13);}
