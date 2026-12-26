@@ -15,7 +15,23 @@ canvas{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
 <canvas id="c" width="900" height="1050" role="img" aria-label="Animated text portrait that says Happy Birthday, then I love you. Tap to replay."></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),W=900,H=1050,CW=900/130,CH=9;
-const ramp=":-=+*o#%&@",im=new Image();
+const code="const love=true;while(love){smile();hug(you);}happyBirthday();",im=new Image();
+const F=document.createElement('canvas');F.width=600;F.height=700;const f=F.getContext('2d');
+const S=document.createElement('canvas');S.width=130;S.height=117;const sg=S.getContext('2d',{willReadFrequently:true});
+const bump=(t,at,len)=>t>at&&t<at+len?Math.sin((t-at)/len*Math.PI):0;
+function face(t){
+  f.clearRect(0,0,600,700);f.drawImage(im,0,100,600,700,0,0,600,700);
+  const sm=bump(t,2.2,2.6);
+  if(sm>0){f.save();f.beginPath();f.ellipse(256,198,36,19,-.1,0,7);f.clip();
+    f.translate(256,198);f.scale(1+.1*sm,1+.16*sm);f.drawImage(im,220,279,72,38,-36,-19,72,38);f.restore();}
+  const b=Math.max(bump(t,1.6,.35),bump(t,3.5,.35),bump(t,4.3,.3));
+  if(b>0)for(const [ex,ey] of [[220,147],[275,141]]){
+    f.save();f.beginPath();f.ellipse(ex,ey,14,8,-.1,0,7);f.clip();
+    f.fillStyle='#b98567';f.fillRect(ex-15,ey-9,30,18*b);
+    f.fillStyle='#2a1712';f.fillRect(ex-14,ey-9+18*b-2,28,2.5);f.restore();}
+  sg.clearRect(0,0,130,117);sg.drawImage(F,0,0,130,117);
+  return sg.getImageData(0,0,130,117).data;
+}
 let P=[],t0;
 function targets(lines,size){
   const s=document.createElement('canvas');s.width=W;s.height=H;
@@ -35,8 +51,8 @@ im.onload=()=>{
     if(d[i*4+3]<128)continue;
     const [r,gr,b]=[d[i*4],d[i*4+1],d[i*4+2]],l=(.3*r+.59*gr+.11*b)/255;
     const up=v=>Math.min(255,v*1.1+35)|0;
-    P.push({hx:(i%130)*CW,hy:(i/130|0)*CH,x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,
-      ch:ramp[Math.min(9,l*10|0)],col:`rgb(${up(r)},${up(gr)},${up(b)})`});
+    P.push({i,hx:(i%130)*CW,hy:(i/130|0)*CH,x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,
+      ch:code[(i%130+(i/130|0)*7)%code.length],col:`rgb(${up(r)},${up(gr)},${up(b)})`});
   }
   P.sort(()=>Math.random()-.5);
   const A=targets(['HAPPY','BIRTHDAY'],165),B=targets(['I LOVE','YOU ♥'],210);
@@ -44,13 +60,18 @@ im.onload=()=>{
   t0=performance.now();requestAnimationFrame(draw);
 };
 function draw(now){
-  const t=(now-t0)/1000,stage=t<4?0:t<7?1:2;
+  const t=(now-t0)/1000,stage=t<5?0:t<7.5?1:2,D=stage?null:face(t),br=1+Math.sin(t*2)*.006;
   x.globalAlpha=1;x.fillStyle='#0b1026';x.fillRect(0,0,W,H);
-  if(t<4){x.globalAlpha=Math.max(0,Math.min(.35,(t-.6)*.4,(4-t)));x.drawImage(im,0,100,600,700,Math.sin(t*1.5)*5,0,W,H);}
+  x.font='11px monospace';x.fillStyle='#3ddc97';x.globalAlpha=.16;
+  for(let k=0;k<45;k++){const y=(t*(60+k%7*25)+k*97)%H;for(let j=0;j<7;j++)x.fillText(code[(k*5+j+(t*8|0))%code.length],k*20+4,y-j*13);}
+  const sway=Math.sin(t*1.5)*6;
+  if(!stage){x.globalAlpha=Math.max(0,Math.min(.45,(t-.6)*.5,(5-t)));x.drawImage(F,sway-W*(br-1)/2,-H*(br-1),W*br,H*br);}
   x.font='bold 11px monospace';x.textBaseline='top';
   for(const p of P){
     let q=stage===1?p.a:stage===2?p.b:null,tx,ty,al=1;
-    if(!stage){tx=p.hx+Math.sin(t*1.5)*5+Math.sin(t*2+p.hy*.02)*2;ty=p.hy+Math.cos(t*1.8+p.hx*.02)*2;}
+    if(!stage){tx=W/2+(p.hx-W/2)*br+sway;ty=H+(p.hy-H)*br;
+      const k=p.i*4,up=v=>Math.min(255,v*1.1+35)|0;p.col=`rgb(${up(D[k])},${up(D[k+1])},${up(D[k+2])})`;
+      if(Math.random()<.004)p.ch=code[Math.random()*code.length|0];}
     else if(q){tx=q[0]+Math.sin(t*3+q[1]*.03)*3;ty=q[1]+Math.cos(t*2+q[0]*.02)*3;}
     else{tx=p.hx;ty=p.hy;al=.07;}
     p.vx=(p.vx+(tx-p.x)*.025)*.82;p.vy=(p.vy+(ty-p.y)*.025)*.82;p.x+=p.vx;p.y+=p.vy;
